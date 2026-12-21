@@ -1,0 +1,21 @@
+{
+  "name": "vlm-kp-adaptor",
+  "version": "0.1.0",
+  "description": "Knowledge-plane adaptor for the vlm ontology: given a mirrored pair of old boxes (SPE or ASR 9010), returns one payload with each service's status and the planned boxes that can replace them at the same site.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/main.ts",
+    "typecheck": "tsc",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "test:ci": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=junit.xml \"test/**/*.test.ts\"",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "6.0.3"
+  }
+}

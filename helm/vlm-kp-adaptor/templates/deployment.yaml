@@ -1,0 +1,135 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "vlm-kp-adaptor.fullname" . }}
+  labels:
+    {{- include "vlm-kp-adaptor.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "vlm-kp-adaptor.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "vlm-kp-adaptor.selectorLabels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      annotations:
+        # In a meshed namespace the pod also runs the mesh sidecar; this makes kubectl logs and exec
+        # pick the adaptor's own container.
+        kubectl.kubernetes.io/default-container: vlm-kp-adaptor
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "vlm-kp-adaptor.serviceAccountName" . }}
+      # The adaptor makes no Kubernetes API call, so the pod gets no API token. The mesh issues its own
+      # token to the sidecar, so the mesh identity is unaffected.
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      # The hardening is fixed in the chart, not taken from values, so no values file can weaken it.
+      # 1000 is the node user of the base image.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: vlm-kp-adaptor
+          image: "{{ .Values.image.repository }}:{{ include "vlm-kp-adaptor.imageTag" . }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.port }}
+              protocol: TCP
+          env:
+            - name: EPISTEME_BASE
+              value: {{ include "vlm-kp-adaptor.epistemeBase" . | quote }}
+            - name: EPISTEME_ONT
+              value: {{ .Values.episteme.ont | quote }}
+            - name: EPISTEME_CONCURRENCY
+              value: {{ .Values.episteme.concurrency | quote }}
+            - name: CACHE_TTL_SECONDS
+              value: {{ .Values.cacheTtlSeconds | quote }}
+            - name: BUDGET_MS
+              value: {{ .Values.limits.budgetMs | int64 | quote }}
+            - name: BUILD_LIFETIME_MS
+              value: {{ .Values.limits.buildLifetimeMs | int64 | quote }}
+            - name: MAX_BUILDS
+              value: {{ .Values.limits.maxBuilds | int64 | quote }}
+            - name: EPISTEME_MAX_QUEUED
+              value: {{ .Values.limits.maxQueued | int64 | quote }}
+            - name: MAX_RESPONSE_BYTES
+              value: {{ .Values.limits.maxResponseBytes | int64 | quote }}
+            {{- with .Values.trustBundle.configMapName }}
+            # Node trusts this public CA bundle on top of its own roots, for Episteme's certificate.
+            - name: NODE_EXTRA_CA_CERTS
+              value: {{ printf "/etc/vlm-kp-adaptor/trust/%s" (required "trustBundle.key must name the ConfigMap key holding the PEM bundle" $.Values.trustBundle.key) | quote }}
+            {{- end }}
+            - name: PORT
+              value: {{ .Values.service.port | quote }}
+            # Secret values come only from the Secret named under secrets.name, never from values.
+            - name: EPISTEME_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "vlm-kp-adaptor.secretName" . | quote }}
+                  key: EPISTEME_API_KEY
+            # Optional: without it the adaptor accepts calls without a bearer token.
+            - name: ADAPTER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "vlm-kp-adaptor.secretName" . | quote }}
+                  key: ADAPTER_TOKEN
+                  optional: true
+          {{- if .Values.trustBundle.configMapName }}
+          volumeMounts:
+            - name: trust-bundle
+              mountPath: /etc/vlm-kp-adaptor/trust
+              readOnly: true
+          {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          # Graceful stop: the pod keeps serving for preStopSleepSeconds so the mesh can drop it from
+          # its endpoints, then SIGTERM closes the server, which force-exits after 10 s.
+          # terminationGracePeriodSeconds covers both with a margin. The native sleep action needs
+          # Kubernetes 1.30 or later.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: {{ .Values.preStopSleepSeconds }}
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      {{- with .Values.trustBundle.configMapName }}
+      volumes:
+        - name: trust-bundle
+          configMap:
+            name: {{ . | quote }}
+            items:
+              - key: {{ $.Values.trustBundle.key | quote }}
+                path: {{ $.Values.trustBundle.key | quote }}
+            defaultMode: 0444
+      {{- end }}

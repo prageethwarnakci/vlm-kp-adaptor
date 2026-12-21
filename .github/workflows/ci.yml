@@ -1,0 +1,159 @@
+# CI for vlm-kp-adaptor. It runs ONLY in the public CI mirror, prageethwarnakci/vlm-kp-adaptor: every job below
+# is guarded by the repository name, so it is skipped in the private source repository and in any fork.
+# mirror.yml publishes one masked snapshot per branch to the mirror; a push of that snapshot starts this
+# workflow there. The two mirror-only report jobs post a `mirror-ci` commit status to the source commit named
+# in the snapshot's `Source-Commit:` line, so the result shows on the source repository's commit.
+#
+# The tests need no network and no Episteme key: they run against an in-memory fake. The mirror is public,
+# so no job uploads logs or test reports, and the first step of each job hides the words in LOG_MASK_VALUES.
+#
+# Documented in docs/ci-mirror.md.
+
+name: CI
+
+on:
+  push:
+    branches: [ '**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per branch: a newer push cancels the older run of the same branch.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  report-pending:
+    name: Report pending to the source repository
+    if: github.repository == 'prageethwarnakci/vlm-kp-adaptor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+    - name: Checkout the scripts
+      uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      with:
+        sparse-checkout: scripts
+        persist-credentials: false
+
+    - name: Post the pending mirror-ci status
+      env:
+        GH_TOKEN: ${{ secrets.SOURCE_STATUS_TOKEN }}
+        SOURCE_REPO: prageethwarnak/vlm-kp-adaptor
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: bash scripts/post-mirror-ci-status.sh pending
+
+  check:
+    name: Type-check and unit tests
+    if: github.repository == 'prageethwarnakci/vlm-kp-adaptor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+    # The mirror is public. LOG_MASK_VALUES (a secret in the mirror, one word per line, never written in a file)
+    # lists the words to hide; each is registered here and the runner then shows it as *** in the rest of this
+    # job's log. Unset in the source repository, so the step does nothing there.
+    - name: Hide the words in LOG_MASK_VALUES from this job's log
+      env:
+        LOG_MASK_VALUES: ${{ secrets.LOG_MASK_VALUES }}
+      run: |
+        while IFS= read -r word || [ -n "$word" ]; do
+          if [ -n "$word" ]; then
+            echo "::add-mask::$word"
+          fi
+        done <<< "$LOG_MASK_VALUES"
+
+    - name: Checkout code
+      uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      with:
+        persist-credentials: false
+
+    # Node, Helm and openssl come from the one devbox.json pin, so CI and local development agree.
+    - name: Install Devbox
+      uses: jetify-com/devbox-install-action@8c6a66ed6273138b1915457069de78cb52fe3bd7 # v0.15.0
+      with:
+        enable-cache: true
+
+    - name: Show the tool versions
+      run: devbox run -- bash -c 'bash --version | head -n 1; openssl version; node --version; npm --version'
+
+    # Exactly the versions in package-lock.json, so a green run means the same thing everywhere.
+    - name: Install the locked dependencies
+      env:
+        npm_config_audit: "false"
+        npm_config_fund: "false"
+      run: devbox run -- npm ci
+
+    - name: Type-check
+      run: devbox run -- npm run typecheck
+
+    - name: Run the tests
+      run: devbox run -- npm run test:ci
+
+  chart-lint:
+    name: Helm chart lint and checks
+    if: github.repository == 'prageethwarnakci/vlm-kp-adaptor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+    - name: Hide the words in LOG_MASK_VALUES from this job's log
+      env:
+        LOG_MASK_VALUES: ${{ secrets.LOG_MASK_VALUES }}
+      run: |
+        while IFS= read -r word || [ -n "$word" ]; do
+          if [ -n "$word" ]; then
+            echo "::add-mask::$word"
+          fi
+        done <<< "$LOG_MASK_VALUES"
+
+    - name: Checkout code
+      uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      with:
+        persist-credentials: false
+
+    - name: Install Devbox
+      uses: jetify-com/devbox-install-action@8c6a66ed6273138b1915457069de78cb52fe3bd7 # v0.15.0
+      with:
+        enable-cache: true
+
+    # Lints and renders the chart and checks its hardening and secret rules.
+    - name: Check the Helm chart
+      run: devbox run -- bash scripts/check-chart.sh
+
+  report-to-source:
+    name: Report the result to the source repository
+    # After report-pending as well: otherwise a pending job that is queued while the others finish quickly
+    # could post last and leave the commit pending for good.
+    needs: [check, chart-lint, report-pending]
+    # always(): a failed or cancelled job must still be reported, or the commit would wait forever.
+    if: ${{ always() && github.repository == 'prageethwarnakci/vlm-kp-adaptor' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+    - name: Checkout the scripts
+      uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      with:
+        sparse-checkout: scripts
+        persist-credentials: false
+
+    - name: Post the final mirror-ci status
+      env:
+        GH_TOKEN: ${{ secrets.SOURCE_STATUS_TOKEN }}
+        SOURCE_REPO: prageethwarnak/vlm-kp-adaptor
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        # One variable per job, so a job that did not report cannot hide behind the other.
+        RESULT_CHECK: ${{ needs.check.result }}
+        RESULT_CHART: ${{ needs.chart-lint.result }}
+      run: bash scripts/post-mirror-ci-status.sh final

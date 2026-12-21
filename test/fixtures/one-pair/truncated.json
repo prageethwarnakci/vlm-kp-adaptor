@@ -1,0 +1,131 @@
+{
+  "xCache": "MISS",
+  "body": {
+    "requestId": "req-truncated",
+    "correlationId": "corr-truncated",
+    "specKey": "box-migration-spec",
+    "intentSpecification": {
+      "id": "ispec-boxmig-001",
+      "version": "1.1",
+      "major": 1
+    },
+    "intentId": "INT-BOXMIG-2026-001",
+    "intentVersion": "v1",
+    "status": "partial",
+    "completeness": "partial",
+    "kpVersion": {
+      "configId": "vlm-box-migration-kp-v1",
+      "version": "2026-11-30",
+      "generatedAt": "2026-12-10T00:00:00.000Z",
+      "validForSeconds": 600
+    },
+    "entities": [
+      {
+        "ref": "s1",
+        "resolution": "resolved",
+        "matchedBy": "id",
+        "members": [
+          {
+            "id": "S1SO-E-701",
+            "resolution": "resolved"
+          },
+          {
+            "id": "S1SO-E-702",
+            "resolution": "resolved"
+          }
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "code": "truncated",
+        "severity": "warning",
+        "message": "The answer holds 4 of 15 nodes because limits.maxCandidates is 5; whole top-level nodes are kept in order: old boxes, path devices, services, planned boxes."
+      }
+    ],
+    "knowledge": {
+      "profile": {
+        "resourceTypes": {
+          "device": "A network box: an old box to migrate, a planned box that can replace one, or a device on a service's path.",
+          "port": "A physical interface, nested in its device and named <device>/<interface>. metrics.current: operationallyUp and administrativelyUp (1 or 0) from the daily interface snapshot, and serviceCount, the services of this answer it carries.",
+          "service": "A customer service of an old box, written once and linked to the old boxes that support it and the ports that carry it. metrics.current counts those ports as links: linksUp, linksFault (down while administratively up), linksOff (administratively shut down) and linksTotal. attributes.linkStatus rolls them up: WORKING, DEGRADED, DOWN, OFF, or UNKNOWN when no link data exists. An SPE's links are every port on the service's path; an ASR 9010's are its own ports."
+        },
+        "roles": {
+          "migration-source": "An old box of the pair to migrate.",
+          "migration-target": "A planned box at the same site that can replace an old box; metrics.current.serviceCount is the services it already carries.",
+          "service-path": "A device on the path of an SPE's service, holding the ports that carry it."
+        },
+        "relationshipTypes": {
+          "supportedBy": {
+            "meaning": "containment",
+            "description": "The service is supported by this old box."
+          },
+          "carriedOn": {
+            "meaning": "containment",
+            "description": "The service rides on this port."
+          }
+        }
+      },
+      "resources": [
+        {
+          "resourceId": "S1SO-E-701",
+          "resourceType": "device",
+          "roles": [
+            "migration-source"
+          ],
+          "attributes": {
+            "model": "Cisco ASR-9010",
+            "lifecycleStatus": "In-Service",
+            "resourceStatus": "In-Service",
+            "installDate": "2021-06-28",
+            "nodeCode": "S1SO"
+          },
+          "contains": [
+            {
+              "resourceId": "S1SO-E-701/TenGigE0/0/0/1",
+              "resourceType": "port",
+              "metrics": {
+                "current": {
+                  "observedAt": "2026-11-30T00:00:00Z",
+                  "values": {
+                    "operationallyUp": 1,
+                    "administrativelyUp": 1,
+                    "serviceCount": 1
+                  }
+                }
+              }
+            },
+            {
+              "resourceId": "S1SO-E-701/TenGigE0/0/0/2",
+              "resourceType": "port",
+              "metrics": {
+                "current": {
+                  "observedAt": "2026-11-30T00:00:00Z",
+                  "values": {
+                    "operationallyUp": 1,
+                    "administrativelyUp": 1,
+                    "serviceCount": 1
+                  }
+                }
+              }
+            },
+            {
+              "resourceId": "S1SO-E-701/TenGigE0/0/0/3",
+              "resourceType": "port",
+              "metrics": {
+                "current": {
+                  "observedAt": "2026-11-30T00:00:00Z",
+                  "values": {
+                    "operationallyUp": 0,
+                    "administrativelyUp": 0,
+                    "serviceCount": 1
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

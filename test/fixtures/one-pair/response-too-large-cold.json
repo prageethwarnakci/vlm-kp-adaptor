@@ -1,0 +1,23 @@
+{
+  "xCache": "MISS",
+  "body": {
+    "requestId": "req-response-too-large-cold",
+    "correlationId": "corr-response-too-large-cold",
+    "specKey": "box-migration-spec",
+    "intentSpecification": {
+      "id": "ispec-boxmig-001",
+      "version": "1.1",
+      "major": 1
+    },
+    "intentId": "INT-BOXMIG-2026-001",
+    "intentVersion": "v1",
+    "status": "unavailable",
+    "issues": [
+      {
+        "code": "response-too-large",
+        "severity": "error",
+        "message": "The answer would exceed the adapter's response size cap even with every resource left out."
+      }
+    ]
+  }
+}

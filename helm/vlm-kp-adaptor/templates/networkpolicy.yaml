@@ -1,0 +1,44 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- /* An ingress rule with no peers admits every source, so an empty list is refused. */}}
+{{- if not .Values.networkPolicy.ingressFrom }}
+{{- fail "networkPolicy.ingressFrom must list at least one peer when networkPolicy.enabled is true; an empty list would admit every source" }}
+{{- end }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "vlm-kp-adaptor.fullname" . }}
+  labels:
+    {{- include "vlm-kp-adaptor.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "vlm-kp-adaptor.selectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Only the configured callers, and only on the service port.
+    - from:
+        {{- toYaml .Values.networkPolicy.ingressFrom | nindent 8 }}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.service.port }}
+    {{- with .Values.networkPolicy.extraIngress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  egress:
+    # Name resolution.
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Episteme over HTTPS. A NetworkPolicy cannot name a host, so this admits port 443 to any address;
+    # narrowing it to the Episteme host is a job for the mesh egress controls.
+    - ports:
+        - protocol: TCP
+          port: 443
+    {{- with .Values.networkPolicy.extraEgress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{- end }}

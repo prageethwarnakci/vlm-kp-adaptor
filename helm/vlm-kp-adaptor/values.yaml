@@ -1,0 +1,127 @@
+# Default values for vlm-kp-adaptor.
+#
+# No secret value belongs in this file or in any other values file. The Episteme API key and the
+# optional adapter token come only from the Secret named under secrets.name.
+
+# Two or more replicas. Each keeps its own cache, build slots and Episteme call limit in memory; nothing is shared,
+# so a retry that reaches another replica builds again. The maximum is agreed with the platform team.
+replicaCount: 2
+
+image:
+  repository: vlm-kp-adaptor
+  pullPolicy: IfNotPresent
+  # No usable default: every deployed release carries its own immutable tag, so a rollback changes
+  # what runs. scripts/deploy-local.sh passes the git short SHA with --set-string (plain --set would
+  # turn an all-digit SHA into a number). The render fails while the tag is empty or this placeholder.
+  tag: "unset-see-deploy-script"
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  # Empty takes the release's full name.
+  name: ""
+
+service:
+  # The container port, the Service port and the adaptor's PORT variable all take this value.
+  port: 8080
+
+episteme:
+  # Base URL of the Episteme knowledge API, ending /api/v1/knowledge. Required, and it must be
+  # https:// because the adaptor sends the API key on every call: the render fails while it is empty
+  # or uses another scheme. scripts/deploy-local.sh passes the pre-production URL from .env.example.
+  base: ""
+  # Ontology id of the vlm ontology.
+  ont: "1000053"
+  # Graph calls in flight at once in each replica, 1 to 4. Episteme allows 2 per key, shared by every replica, so
+  # each of two replicas takes 1.
+  concurrency: 1
+
+# Result cache time in seconds. The Episteme data is a daily snapshot, so a short cache is safe.
+cacheTtlSeconds: 600
+
+limits:
+  # Each caller's time budget in milliseconds (BUDGET_MS, 100 to 60000). When it runs out the caller
+  # is answered unavailable, but the build carries on in the background. Keep it under the caller's
+  # timeout (II MS: 10 s).
+  budgetMs: 9000
+  # How long a build may run in all, in milliseconds (BUILD_LIFETIME_MS, 1000 to 120000, at least
+  # budgetMs). Then the build and every Episteme call it holds or queues are aborted. A build that ends
+  # consistent before then fills the cache, so a retry is answered from it.
+  buildLifetimeMs: 30000
+  # Distinct builds in flight at once, background ones included (MAX_BUILDS, 1 to 64). A fresh-required
+  # request's probe takes one too. A request that would take one more is answered unavailable at once,
+  # without calling Episteme.
+  maxBuilds: 8
+  # Episteme calls that may wait for a free connection slot at once (EPISTEME_MAX_QUEUED, 1 to 1024).
+  # One more is refused at once, without calling Episteme, and its request is answered unavailable.
+  # At Episteme's 10 calls a second, 32 waiting calls are about 3 s of work.
+  maxQueued: 32
+  # The decoded answer size cap in bytes (MAX_RESPONSE_BYTES, 16384 to 67108864). Match the II MS size
+  # cap (4 MiB, 4194304); a bigger answer is cut to whole top-level nodes and answered partial.
+  maxResponseBytes: 4194304
+
+trustBundle:
+  # A ConfigMap in the release namespace holding the public CA certificate(s), PEM, that Episteme's
+  # server certificate chains to and the Node image does not trust (ExampleCorp ECDSA P384 SHA384 Root CA
+  # G1). When set, it is mounted read-only at /etc/vlm-kp-adaptor/trust and NODE_EXTRA_CA_CERTS points
+  # at the key below. Empty leaves both out. Locally, scripts/deploy-local.sh creates it; in production
+  # the platform's trust bundle provides it.
+  configMapName: ""
+  # The ConfigMap key holding the PEM bundle.
+  key: ca.pem
+
+secrets:
+  # The Secret that holds EPISTEME_API_KEY (required) and ADAPTER_TOKEN (optional). Locally,
+  # scripts/create-secret.sh creates it from the terminal. In production the platform's secret sync
+  # creates it from AWS Secrets Manager (see externalSecret below).
+  name: vlm-kp-adaptor-secrets
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+podAnnotations: {}
+podLabels: {}
+
+# Graceful stop: the pod keeps serving for preStopSleepSeconds, then the adaptor closes its server
+# and force-exits after 10 s. terminationGracePeriodSeconds covers both with a margin.
+preStopSleepSeconds: 5
+terminationGracePeriodSeconds: 30
+
+networkPolicy:
+  # When enabled: ingress only from the peers in ingressFrom on the service port; egress only to DNS
+  # and HTTPS 443, plus extraEgress. ingressFrom must not be empty, because an ingress rule without
+  # peers admits every source. In a meshed namespace the sidecar also needs egress to the mesh
+  # control plane; add it under extraEgress (see values-prod.example.yaml).
+  enabled: false
+  # NetworkPolicy peers (namespaceSelector and/or podSelector entries).
+  ingressFrom: []
+  # Further ingress rules, for example a metrics scraper.
+  extraIngress: []
+  # Further egress rules.
+  extraEgress: []
+
+externalSecret:
+  # Off by default. AWS MOSS must confirm that External Secrets Operator runs in the target cluster
+  # before this is enabled. When enabled, the operator writes the Secret named under secrets.name from
+  # AWS Secrets Manager.
+  enabled: false
+  refreshInterval: 1h
+  secretStoreRef:
+    name: ""
+    # SecretStore or ClusterSecretStore.
+    kind: SecretStore
+  episteme:
+    # Name or ARN of the AWS Secrets Manager secret that holds the Episteme API key.
+    key: ""
+    # JSON field inside that secret; empty takes the whole secret value.
+    property: ""
+  adapterToken:
+    # Empty leaves ADAPTER_TOKEN out of the synced Secret.
+    key: ""
+    property: ""

@@ -1,0 +1,48 @@
+{
+  "xCache": null,
+  "body": {
+    "requestId": "req-different-sites",
+    "correlationId": "corr-different-sites",
+    "specKey": "box-migration-spec",
+    "intentSpecification": {
+      "id": "ispec-boxmig-001",
+      "version": "1.1",
+      "major": 1
+    },
+    "intentId": "INT-BOXMIG-2026-001",
+    "intentVersion": "v1",
+    "status": "needs-enrichment",
+    "entities": [
+      {
+        "ref": "s1",
+        "resolution": "needs-enrichment",
+        "members": [
+          {
+            "id": "S3NR-SPE-201",
+            "resolution": "resolved"
+          },
+          {
+            "id": "S5SA-SPE-201",
+            "resolution": "resolved"
+          }
+        ]
+      }
+    ],
+    "unresolved": [
+      {
+        "ref": "s1",
+        "enrichmentHints": [
+          "Give two boxes at the same site."
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "code": "different-sites",
+        "severity": "error",
+        "ref": "s1",
+        "message": "S3NR-SPE-201 (S3NR) and S5SA-SPE-201 (S5SA) are not at the same site."
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+vlm-kp-adaptor is installed as {{ include "vlm-kp-adaptor.fullname" . }} in namespace {{ .Release.Namespace }}.
+
+Reach it from your machine (port-forward goes straight to the pod, so it works under STRICT mTLS):
+
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "vlm-kp-adaptor.fullname" . }} 8080:{{ .Values.service.port }}
+
+  curl -fsS http://localhost:8080/health
+  curl -fsS http://localhost:8080/ready
+
+Resolve a box pair, gzip both ways (the README has a full ResolveRequest):
+
+  gzip -c request.json | curl -sS --compressed -X POST http://localhost:8080/intelligence/v1/knowledge \
+    -H 'Content-Type: application/json' -H 'Content-Encoding: gzip' --data-binary @-
+
+If the Secret {{ .Values.secrets.name }} holds ADAPTER_TOKEN, turn shell tracing off first: a traced shell
+(set -x) prints each command with the token expanded. Then load the token into your shell without printing it:
+
+  set +x
+  ADAPTER_TOKEN="$(kubectl -n {{ .Release.Namespace }} get secret {{ .Values.secrets.name }} -o jsonpath='{.data.ADAPTER_TOKEN}' | base64 -d)"
+
+and pass the header from a file that printf writes. printf is a shell builtin, so the token stays out of curl's
+arguments, which other local processes can read. These steps close those two leaks only; they do not make the token
+safe from everything on your machine. The last line drops the token from the shell:
+
+  gzip -c request.json | curl -sS --compressed -X POST http://localhost:8080/intelligence/v1/knowledge \
+    -H @<(printf 'Authorization: Bearer %s\n' "$ADAPTER_TOKEN") \
+    -H 'Content-Type: application/json' -H 'Content-Encoding: gzip' --data-binary @-
+  unset ADAPTER_TOKEN

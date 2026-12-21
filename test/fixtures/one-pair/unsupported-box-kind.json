@@ -1,0 +1,49 @@
+{
+  "xCache": null,
+  "body": {
+    "requestId": "req-unsupported-box-kind",
+    "correlationId": "corr-unsupported-box-kind",
+    "specKey": "box-migration-spec",
+    "intentSpecification": {
+      "id": "ispec-boxmig-001",
+      "version": "1.1",
+      "major": 1
+    },
+    "intentId": "INT-BOXMIG-2026-001",
+    "intentVersion": "v1",
+    "status": "needs-enrichment",
+    "entities": [
+      {
+        "ref": "s1",
+        "resolution": "needs-enrichment",
+        "members": [
+          {
+            "id": "S3NR-SPE-201",
+            "resolution": "resolved"
+          },
+          {
+            "id": "S3NR-AST-310",
+            "resolution": "needs-enrichment"
+          }
+        ]
+      }
+    ],
+    "unresolved": [
+      {
+        "ref": "s1",
+        "enrichmentHints": [
+          "Give two SPEs, two ASR 9010s or one of each."
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "code": "unsupported-box-kind",
+        "severity": "error",
+        "ref": "s1",
+        "id": "S3NR-AST-310",
+        "message": "S3NR-AST-310 (model unknown): neither an SPE (-SPE- in its name) nor a Cisco ASR-9010."
+      }
+    ]
+  }
+}

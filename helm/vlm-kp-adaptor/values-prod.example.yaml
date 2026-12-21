@@ -1,0 +1,48 @@
+# EXAMPLE ONLY: the shape of a production values file, not a deployable one. Every REPLACE- value and
+# every selector below is a placeholder to be confirmed for the target cluster. image.tag is still
+# passed by the deploy pipeline with --set-string. No secret value belongs here.
+
+# Two or more; the maximum is to be agreed with the platform team (PRD gap 10).
+replicaCount: 2
+
+episteme:
+  base: "https://REPLACE-episteme-production-host/api/v1/knowledge"
+
+externalSecret:
+  # Enable only once AWS MOSS confirms External Secrets Operator and the store below.
+  enabled: true
+  secretStoreRef:
+    name: REPLACE-aws-secrets-manager-store
+    kind: ClusterSecretStore
+  episteme:
+    key: REPLACE/vlm-kp-adaptor
+    property: EPISTEME_API_KEY
+  adapterToken:
+    key: REPLACE/vlm-kp-adaptor
+    property: ADAPTER_TOKEN
+
+trustBundle:
+  # Provided by the platform's trust bundle (AWS MOSS): a ConfigMap in this namespace holding the
+  # public CA certificate that the Episteme host chains to. Name and key to be confirmed.
+  configMapName: REPLACE-platform-trust-bundle
+  key: ca.pem
+
+networkPolicy:
+  enabled: true
+  ingressFrom:
+    # The only caller is II MS.
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: intent-platform
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: intent-intelligence-ms
+  extraEgress:
+    # The mesh sidecar takes its configuration and certificates from the control plane.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: istio-system
+      ports:
+        - protocol: TCP
+          port: 15012

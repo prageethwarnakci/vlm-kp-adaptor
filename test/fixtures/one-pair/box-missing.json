@@ -1,0 +1,41 @@
+{
+  "xCache": null,
+  "body": {
+    "requestId": "req-box-missing",
+    "correlationId": "corr-box-missing",
+    "specKey": "box-migration-spec",
+    "intentSpecification": {
+      "id": "ispec-boxmig-001",
+      "version": "1.1",
+      "major": 1
+    },
+    "intentId": "INT-BOXMIG-2026-001",
+    "intentVersion": "v1",
+    "status": "not-found",
+    "entities": [
+      {
+        "ref": "s1",
+        "resolution": "not-found",
+        "members": [
+          {
+            "id": "S3NR-SPE-201",
+            "resolution": "resolved"
+          },
+          {
+            "id": "S3NR-SPE-299",
+            "resolution": "not-found"
+          }
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "code": "box-not-found",
+        "severity": "error",
+        "ref": "s1",
+        "id": "S3NR-SPE-299",
+        "message": "Episteme has no device named S3NR-SPE-299."
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+# False positives: the 6 findings in test/extract-ca-certs.test.ts are PEM marker
+# strings in regexes, a string replace and a test title, not key material.
+# The test generates its keys with openssl at run time.
+91c2cc436194899fa5f9c0474d188a0937734764:test/extract-ca-certs.test.ts:PKCS8 private key:64
+91c2cc436194899fa5f9c0474d188a0937734764:test/extract-ca-certs.test.ts:SSH (EC) private key:65
+91c2cc436194899fa5f9c0474d188a0937734764:test/extract-ca-certs.test.ts:PKCS8 private key:77
+91c2cc436194899fa5f9c0474d188a0937734764:test/extract-ca-certs.test.ts:PKCS8 private key:83
+91c2cc436194899fa5f9c0474d188a0937734764:test/extract-ca-certs.test.ts:PKCS8 private key:156

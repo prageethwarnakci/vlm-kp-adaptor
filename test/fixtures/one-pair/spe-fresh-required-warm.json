@@ -1,0 +1,494 @@
+{
+  "xCache": "HIT",
+  "body": {
+    "requestId": "req-spe-fresh-required-warm",
+    "correlationId": "corr-spe-fresh-required-warm",
+    "specKey": "box-migration-spec",
+    "intentSpecification": {
+      "id": "ispec-boxmig-001",
+      "version": "1.1",
+      "major": 1
+    },
+    "intentId": "INT-BOXMIG-2026-001",
+    "intentVersion": "v1",
+    "status": "ok",
+    "completeness": "complete",
+    "kpVersion": {
+      "configId": "vlm-box-migration-kp-v1",
+      "version": "2026-11-30",
+      "generatedAt": "2026-12-10T00:00:00.000Z",
+      "validForSeconds": 600
+    },
+    "entities": [
+      {
+        "ref": "s1",
+        "resolution": "resolved",
+        "matchedBy": "id",
+        "members": [
+          {
+            "id": "S3NR-SPE-201",
+            "resolution": "resolved"
+          },
+          {
+            "id": "S3NR-SPE-202",
+            "resolution": "resolved"
+          }
+        ]
+      }
+    ],
+    "knowledge": {
+      "profile": {
+        "resourceTypes": {
+          "device": "A network box: an old box to migrate, a planned box that can replace one, or a device on a service's path.",
+          "port": "A physical interface, nested in its device and named <device>/<interface>. metrics.current: operationallyUp and administrativelyUp (1 or 0) from the daily interface snapshot, and serviceCount, the services of this answer it carries.",
+          "service": "A customer service of an old box, written once and linked to the old boxes that support it and the ports that carry it. metrics.current counts those ports as links: linksUp, linksFault (down while administratively up), linksOff (administratively shut down) and linksTotal. attributes.linkStatus rolls them up: WORKING, DEGRADED, DOWN, OFF, or UNKNOWN when no link data exists. An SPE's links are every port on the service's path; an ASR 9010's are its own ports."
+        },
+        "roles": {
+          "migration-source": "An old box of the pair to migrate.",
+          "migration-target": "A planned box at the same site that can replace an old box; metrics.current.serviceCount is the services it already carries.",
+          "service-path": "A device on the path of an SPE's service, holding the ports that carry it."
+        },
+        "relationshipTypes": {
+          "supportedBy": {
+            "meaning": "containment",
+            "description": "The service is supported by this old box."
+          },
+          "carriedOn": {
+            "meaning": "containment",
+            "description": "The service rides on this port."
+          }
+        }
+      },
+      "resources": [
+        {
+          "resourceId": "S3NR-SPE-201",
+          "resourceType": "device",
+          "roles": [
+            "migration-source"
+          ],
+          "attributes": {
+            "model": "Cisco NCS-55A2-MOD-S",
+            "lifecycleStatus": "In-Service",
+            "resourceStatus": "In-Service",
+            "installDate": "2020-12-03",
+            "nodeCode": "S3NR"
+          }
+        },
+        {
+          "resourceId": "S3NR-SPE-202",
+          "resourceType": "device",
+          "roles": [
+            "migration-source"
+          ],
+          "attributes": {
+            "model": "Cisco NCS-55A2-MOD-S",
+            "lifecycleStatus": "In-Service",
+            "resourceStatus": "In-Service",
+            "installDate": "2020-12-03",
+            "nodeCode": "S3NR"
+          }
+        },
+        {
+          "resourceId": "s3nr-e-701",
+          "resourceType": "device",
+          "roles": [
+            "service-path"
+          ],
+          "contains": [
+            {
+              "resourceId": "s3nr-e-701/TenGigE0/0/0/1",
+              "resourceType": "port",
+              "metrics": {
+                "current": {
+                  "observedAt": "2026-11-30T00:00:00Z",
+                  "values": {
+                    "operationallyUp": 1,
+                    "administrativelyUp": 1,
+                    "serviceCount": 1
+                  }
+                }
+              }
+            },
+            {
+              "resourceId": "s3nr-e-701/TenGigE0/0/0/2",
+              "resourceType": "port",
+              "metrics": {
+                "current": {
+                  "observedAt": "2026-11-30T00:00:00Z",
+                  "values": {
+                    "operationallyUp": 1,
+                    "administrativelyUp": 1,
+                    "serviceCount": 1
+                  }
+                }
+              }
+            },
+            {
+              "resourceId": "s3nr-e-701/TenGigE0/0/0/3",
+              "resourceType": "port",
+              "metrics": {
+                "current": {
+                  "observedAt": "2026-11-30T00:00:00Z",
+                  "values": {
+                    "operationallyUp": 1,
+                    "administrativelyUp": 1,
+                    "serviceCount": 1
+                  }
+                }
+              }
+            },
+            {
+              "resourceId": "s3nr-e-701/TenGigE0/0/0/4",
+              "resourceType": "port",
+              "metrics": {
+                "current": {
+                  "observedAt": "2026-11-30T00:00:00Z",
+                  "values": {
+                    "operationallyUp": 0,
+                    "administrativelyUp": 0,
+                    "serviceCount": 1
+                  }
+                }
+              }
+            },
+            {
+              "resourceId": "s3nr-e-701/TenGigE0/0/0/5",
+              "resourceType": "port",
+              "metrics": {
+                "current": {
+                  "observedAt": "2026-11-30T00:00:00Z",
+                  "values": {
+                    "operationallyUp": 0,
+                    "administrativelyUp": 1,
+                    "serviceCount": 1
+                  }
+                }
+              }
+            },
+            {
+              "resourceId": "s3nr-e-701/TenGigE0/0/0/6",
+              "resourceType": "port",
+              "metrics": {
+                "current": {
+                  "observedAt": "2026-11-30T00:00:00Z",
+                  "values": {
+                    "operationallyUp": 1,
+                    "administrativelyUp": 1,
+                    "serviceCount": 1
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "resourceId": "s3nr-e-702",
+          "resourceType": "device",
+          "roles": [
+            "service-path"
+          ],
+          "contains": [
+            {
+              "resourceId": "s3nr-e-702/TenGigE0/0/0/3",
+              "resourceType": "port",
+              "metrics": {
+                "current": {
+                  "observedAt": "2026-11-30T00:00:00Z",
+                  "values": {
+                    "operationallyUp": 1,
+                    "administrativelyUp": 1,
+                    "serviceCount": 1
+                  }
+                }
+              }
+            },
+            {
+              "resourceId": "s3nr-e-702/TenGigE0/0/0/6",
+              "resourceType": "port",
+              "metrics": {
+                "current": {
+                  "observedAt": "2026-11-30T00:00:00Z",
+                  "values": {
+                    "operationallyUp": 0,
+                    "administrativelyUp": 1,
+                    "serviceCount": 1
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "resourceId": "SVC-1",
+          "resourceType": "service",
+          "attributes": {
+            "serviceType": "OVC",
+            "lifecycleState": "In Progress",
+            "linkStatus": "WORKING"
+          },
+          "metrics": {
+            "current": {
+              "observedAt": "2026-11-30T00:00:00Z",
+              "values": {
+                "linksTotal": 1,
+                "linksUp": 1,
+                "linksFault": 0,
+                "linksOff": 0
+              }
+            }
+          },
+          "relationships": [
+            {
+              "type": "supportedBy",
+              "resourceId": "S3NR-SPE-201"
+            },
+            {
+              "type": "carriedOn",
+              "resourceId": "s3nr-e-701/TenGigE0/0/0/2"
+            }
+          ]
+        },
+        {
+          "resourceId": "SVC-2",
+          "resourceType": "service",
+          "attributes": {
+            "lifecycleState": "Active",
+            "linkStatus": "WORKING"
+          },
+          "metrics": {
+            "current": {
+              "observedAt": "2026-11-30T00:00:00Z",
+              "values": {
+                "linksTotal": 2,
+                "linksUp": 2,
+                "linksFault": 0,
+                "linksOff": 0
+              }
+            }
+          },
+          "relationships": [
+            {
+              "type": "supportedBy",
+              "resourceId": "S3NR-SPE-202"
+            },
+            {
+              "type": "carriedOn",
+              "resourceId": "s3nr-e-701/TenGigE0/0/0/3"
+            },
+            {
+              "type": "carriedOn",
+              "resourceId": "s3nr-e-702/TenGigE0/0/0/3"
+            }
+          ]
+        },
+        {
+          "resourceId": "SVC-3",
+          "resourceType": "service",
+          "attributes": {
+            "linkStatus": "OFF"
+          },
+          "metrics": {
+            "current": {
+              "observedAt": "2026-11-30T00:00:00Z",
+              "values": {
+                "linksTotal": 1,
+                "linksUp": 0,
+                "linksFault": 0,
+                "linksOff": 1
+              }
+            }
+          },
+          "relationships": [
+            {
+              "type": "supportedBy",
+              "resourceId": "S3NR-SPE-201"
+            },
+            {
+              "type": "carriedOn",
+              "resourceId": "s3nr-e-701/TenGigE0/0/0/4"
+            }
+          ]
+        },
+        {
+          "resourceId": "SVC-4",
+          "resourceType": "service",
+          "attributes": {
+            "linkStatus": "DOWN"
+          },
+          "metrics": {
+            "current": {
+              "observedAt": "2026-11-30T00:00:00Z",
+              "values": {
+                "linksTotal": 1,
+                "linksUp": 0,
+                "linksFault": 1,
+                "linksOff": 0
+              }
+            }
+          },
+          "relationships": [
+            {
+              "type": "supportedBy",
+              "resourceId": "S3NR-SPE-201"
+            },
+            {
+              "type": "carriedOn",
+              "resourceId": "s3nr-e-701/TenGigE0/0/0/5"
+            }
+          ]
+        },
+        {
+          "resourceId": "SVC-5",
+          "resourceType": "service",
+          "attributes": {
+            "operatingStatus": "Undergoing Change",
+            "linkStatus": "DEGRADED"
+          },
+          "metrics": {
+            "current": {
+              "observedAt": "2026-11-30T00:00:00Z",
+              "values": {
+                "linksTotal": 2,
+                "linksUp": 1,
+                "linksFault": 1,
+                "linksOff": 0
+              }
+            }
+          },
+          "relationships": [
+            {
+              "type": "supportedBy",
+              "resourceId": "S3NR-SPE-202"
+            },
+            {
+              "type": "carriedOn",
+              "resourceId": "s3nr-e-701/TenGigE0/0/0/6"
+            },
+            {
+              "type": "carriedOn",
+              "resourceId": "s3nr-e-702/TenGigE0/0/0/6"
+            }
+          ]
+        },
+        {
+          "resourceId": "SVC-6",
+          "resourceType": "service",
+          "attributes": {
+            "linkStatus": "UNKNOWN"
+          },
+          "metrics": {
+            "current": {
+              "observedAt": "2026-11-30T00:00:00Z",
+              "values": {
+                "linksTotal": 0,
+                "linksUp": 0,
+                "linksFault": 0,
+                "linksOff": 0
+              }
+            }
+          },
+          "relationships": [
+            {
+              "type": "supportedBy",
+              "resourceId": "S3NR-SPE-202"
+            }
+          ]
+        },
+        {
+          "resourceId": "SVC-M",
+          "resourceType": "service",
+          "attributes": {
+            "serviceType": "WIP",
+            "lifecycleState": "Active",
+            "linkStatus": "WORKING"
+          },
+          "metrics": {
+            "current": {
+              "observedAt": "2026-11-30T00:00:00Z",
+              "values": {
+                "linksTotal": 1,
+                "linksUp": 1,
+                "linksFault": 0,
+                "linksOff": 0
+              }
+            }
+          },
+          "relationships": [
+            {
+              "type": "supportedBy",
+              "resourceId": "S3NR-SPE-201"
+            },
+            {
+              "type": "supportedBy",
+              "resourceId": "S3NR-SPE-202"
+            },
+            {
+              "type": "carriedOn",
+              "resourceId": "s3nr-e-701/TenGigE0/0/0/1"
+            }
+          ]
+        },
+        {
+          "resourceId": "S3NR-SPE-206",
+          "resourceType": "device",
+          "roles": [
+            "migration-target"
+          ],
+          "attributes": {
+            "model": "Cisco NCS-55A2-MOD-S",
+            "lifecycleStatus": "Planned",
+            "resourceStatus": "Plan-Create"
+          },
+          "metrics": {
+            "current": {
+              "observedAt": "2026-11-30T00:00:00Z",
+              "values": {
+                "serviceCount": 0
+              }
+            }
+          }
+        },
+        {
+          "resourceId": "S3NR-SPE-207",
+          "resourceType": "device",
+          "roles": [
+            "migration-target"
+          ],
+          "attributes": {
+            "model": "Cisco NCS-55A2-MOD-S",
+            "lifecycleStatus": "Planned",
+            "resourceStatus": "Plan-Create"
+          },
+          "metrics": {
+            "current": {
+              "observedAt": "2026-11-30T00:00:00Z",
+              "values": {
+                "serviceCount": 0
+              }
+            }
+          }
+        },
+        {
+          "resourceId": "S3NR-SPE-208",
+          "resourceType": "device",
+          "roles": [
+            "migration-target"
+          ],
+          "attributes": {
+            "model": "Cisco NCS-55A2-MOD-S",
+            "lifecycleStatus": "Design-Approved",
+            "resourceStatus": "Plan-Create"
+          },
+          "metrics": {
+            "current": {
+              "observedAt": "2026-11-30T00:00:00Z",
+              "values": {
+                "serviceCount": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,238 @@
+{
+  "xCache": "MISS",
+  "body": {
+    "requestId": "req-mixed-pair",
+    "correlationId": "corr-mixed-pair",
+    "specKey": "box-migration-spec",
+    "intentSpecification": {
+      "id": "ispec-boxmig-001",
+      "version": "1.1",
+      "major": 1
+    },
+    "intentId": "INT-BOXMIG-2026-001",
+    "intentVersion": "v1",
+    "status": "ok",
+    "completeness": "complete",
+    "kpVersion": {
+      "configId": "vlm-box-migration-kp-v1",
+      "version": "2026-11-30",
+      "generatedAt": "2026-12-10T00:00:00.000Z",
+      "validForSeconds": 600
+    },
+    "entities": [
+      {
+        "ref": "s1",
+        "resolution": "resolved",
+        "matchedBy": "id",
+        "members": [
+          {
+            "id": "S1MX-SPE-201",
+            "resolution": "resolved"
+          },
+          {
+            "id": "S1MX-E-701",
+            "resolution": "resolved"
+          }
+        ]
+      }
+    ],
+    "knowledge": {
+      "profile": {
+        "resourceTypes": {
+          "device": "A network box: an old box to migrate, a planned box that can replace one, or a device on a service's path.",
+          "port": "A physical interface, nested in its device and named <device>/<interface>. metrics.current: operationallyUp and administrativelyUp (1 or 0) from the daily interface snapshot, and serviceCount, the services of this answer it carries.",
+          "service": "A customer service of an old box, written once and linked to the old boxes that support it and the ports that carry it. metrics.current counts those ports as links: linksUp, linksFault (down while administratively up), linksOff (administratively shut down) and linksTotal. attributes.linkStatus rolls them up: WORKING, DEGRADED, DOWN, OFF, or UNKNOWN when no link data exists. An SPE's links are every port on the service's path; an ASR 9010's are its own ports."
+        },
+        "roles": {
+          "migration-source": "An old box of the pair to migrate.",
+          "migration-target": "A planned box at the same site that can replace an old box; metrics.current.serviceCount is the services it already carries.",
+          "service-path": "A device on the path of an SPE's service, holding the ports that carry it."
+        },
+        "relationshipTypes": {
+          "supportedBy": {
+            "meaning": "containment",
+            "description": "The service is supported by this old box."
+          },
+          "carriedOn": {
+            "meaning": "containment",
+            "description": "The service rides on this port."
+          }
+        }
+      },
+      "resources": [
+        {
+          "resourceId": "S1MX-SPE-201",
+          "resourceType": "device",
+          "roles": [
+            "migration-source"
+          ],
+          "attributes": {
+            "model": "Cisco NCS-55A2-MOD-S",
+            "lifecycleStatus": "In-Service",
+            "resourceStatus": "In-Service",
+            "nodeCode": "S1MX"
+          }
+        },
+        {
+          "resourceId": "S1MX-E-701",
+          "resourceType": "device",
+          "roles": [
+            "migration-source"
+          ],
+          "attributes": {
+            "model": "Cisco ASR-9010",
+            "lifecycleStatus": "In-Service",
+            "resourceStatus": "In-Service",
+            "nodeCode": "S1MX"
+          },
+          "contains": [
+            {
+              "resourceId": "S1MX-E-701/TenGigE0/0/0/1",
+              "resourceType": "port",
+              "metrics": {
+                "current": {
+                  "observedAt": "2026-11-30T00:00:00Z",
+                  "values": {
+                    "operationallyUp": 1,
+                    "administrativelyUp": 1,
+                    "serviceCount": 1
+                  }
+                }
+              }
+            },
+            {
+              "resourceId": "S1MX-E-701/TenGigE0/0/0/2",
+              "resourceType": "port",
+              "metrics": {
+                "current": {
+                  "observedAt": "2026-11-30T00:00:00Z",
+                  "values": {
+                    "operationallyUp": 0,
+                    "administrativelyUp": 1,
+                    "serviceCount": 1
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "resourceId": "MX-LPE-SVC",
+          "resourceType": "service",
+          "attributes": {
+            "linkStatus": "DOWN"
+          },
+          "metrics": {
+            "current": {
+              "observedAt": "2026-11-30T00:00:00Z",
+              "values": {
+                "linksTotal": 1,
+                "linksUp": 0,
+                "linksFault": 1,
+                "linksOff": 0
+              }
+            }
+          },
+          "relationships": [
+            {
+              "type": "supportedBy",
+              "resourceId": "S1MX-E-701"
+            },
+            {
+              "type": "carriedOn",
+              "resourceId": "S1MX-E-701/TenGigE0/0/0/2"
+            }
+          ]
+        },
+        {
+          "resourceId": "MX-SPE-SVC",
+          "resourceType": "service",
+          "attributes": {
+            "linkStatus": "WORKING"
+          },
+          "metrics": {
+            "current": {
+              "observedAt": "2026-11-30T00:00:00Z",
+              "values": {
+                "linksTotal": 1,
+                "linksUp": 1,
+                "linksFault": 0,
+                "linksOff": 0
+              }
+            }
+          },
+          "relationships": [
+            {
+              "type": "supportedBy",
+              "resourceId": "S1MX-SPE-201"
+            },
+            {
+              "type": "carriedOn",
+              "resourceId": "S1MX-E-701/TenGigE0/0/0/1"
+            }
+          ]
+        },
+        {
+          "resourceId": "S1MX-E-755",
+          "resourceType": "device",
+          "roles": [
+            "migration-target"
+          ],
+          "attributes": {
+            "model": "Cisco ASR-9903",
+            "lifecycleStatus": "Design-Approved",
+            "resourceStatus": "Plan-Create"
+          },
+          "metrics": {
+            "current": {
+              "observedAt": "2026-11-30T00:00:00Z",
+              "values": {
+                "serviceCount": 0
+              }
+            }
+          }
+        },
+        {
+          "resourceId": "S1MX-E-756",
+          "resourceType": "device",
+          "roles": [
+            "migration-target"
+          ],
+          "attributes": {
+            "model": "Cisco ASR-9903",
+            "lifecycleStatus": "Design-Approved",
+            "resourceStatus": "Plan-Create"
+          },
+          "metrics": {
+            "current": {
+              "observedAt": "2026-11-30T00:00:00Z",
+              "values": {
+                "serviceCount": 0
+              }
+            }
+          }
+        },
+        {
+          "resourceId": "S1MX-SPE-206",
+          "resourceType": "device",
+          "roles": [
+            "migration-target"
+          ],
+          "attributes": {
+            "model": "Cisco NCS-55A2-MOD-S",
+            "lifecycleStatus": "Planned",
+            "resourceStatus": "Plan-Create"
+          },
+          "metrics": {
+            "current": {
+              "observedAt": "2026-11-30T00:00:00Z",
+              "values": {
+                "serviceCount": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

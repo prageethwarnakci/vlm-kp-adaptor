@@ -1,0 +1,23 @@
+{
+  "xCache": null,
+  "body": {
+    "requestId": "req-unavailable",
+    "correlationId": "corr-unavailable",
+    "specKey": "box-migration-spec",
+    "intentSpecification": {
+      "id": "ispec-boxmig-001",
+      "version": "1.1",
+      "major": 1
+    },
+    "intentId": "INT-BOXMIG-2026-001",
+    "intentVersion": "v1",
+    "status": "unavailable",
+    "issues": [
+      {
+        "code": "kp-unavailable",
+        "severity": "error",
+        "message": "The knowledge plane could not be reached or did not answer properly."
+      }
+    ]
+  }
+}
